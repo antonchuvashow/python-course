@@ -1,2 +1,11 @@
 fastapi
 uvicorn[standard]
+sqlalchemy
+alembic
+psycopg2-binary
+pydantic-settings
+passlib[bcrypt]
+bcrypt<4.1
+python-jose[cryptography]
+pytest
+httpx
