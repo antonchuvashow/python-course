@@ -1,11 +1,13 @@
 fastapi
 uvicorn[standard]
-sqlalchemy
+sqlalchemy[asyncio]
 alembic
-psycopg2-binary
+asyncpg
+aiosqlite
 pydantic-settings
 passlib[bcrypt]
 bcrypt<4.1
 python-jose[cryptography]
 pytest
+pytest-asyncio
 httpx
