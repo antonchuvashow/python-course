@@ -1,13 +1,32 @@
 # Интернет-магазин - бэкенд
 
-Бэкенд интернет-магазина: каталог товаров, категории, отзывы, корзина,
-рекламные акции и сервис регистрации/аутентификации пользователей.
+Асинхронный бэкенд интернет-магазина: каталог товаров, категории, отзывы,
+корзина, рекламные акции и сервис регистрации/аутентификации пользователей.
 
-Стек: **FastAPI**, **SQLAlchemy**, **Alembic**, **PostgreSQL**, **JWT**.
+Стек: **FastAPI** (асинхронные эндпоинты), **Pydantic**, **SQLAlchemy (async)**,
+**Alembic**, **PostgreSQL** (asyncpg), **JWT**, **PyTest**, **Docker Compose**.
+
+## Структура проекта
+
+```
+app/
+  api/        # HTTP-слой: маршруты (routers/) и зависимости (deps.py)
+  core/       # конфигурация и безопасность (JWT, хэширование паролей)
+  db/         # декларативная база и асинхронная сессия
+  models/     # ORM-модели SQLAlchemy
+  schemas/    # Pydantic-схемы запросов и ответов
+  services/   # бизнес-логика
+  main.py     # точка входа FastAPI
+alembic/      # миграции БД
+tests/        # функциональные тесты эндпоинтов
+examples/     # End-to-End тест (сквозной сценарий покупки)
+```
 
 ## Модель данных
 
-- `users` - пользователь: имя, фамилия, логин, пароль (хэш), уровень прав (`user` / `admin`).
+Модель приведена к 3-й нормальной форме.
+
+- `users` - пользователь: имя, фамилия, логин, хэш пароля, уровень прав (`user` / `admin`).
 - `categories` - категория товара.
 - `products` - товар: наименование, описание, цена, рейтинг, категория.
 - `reviews` - отзыв: текст, ссылка на пользователя и товар.
@@ -16,7 +35,9 @@
 
 ## API
 
-Аутентификация - JWT (access + refresh), заголовок `Authorization: Bearer <token>`.
+Все эндпоинты асинхронные и выполнены в стиле REST (CRUD). Аутентификация - JWT
+(access + refresh), заголовок `Authorization: Bearer <token>`. Защита от
+SQL-инъекций обеспечивается параметризованными запросами SQLAlchemy ORM.
 
 ### Регистрация и аутентификация
 - `POST /auth/register` - регистрация.
@@ -58,17 +79,18 @@
 docker compose up --build
 ```
 
-Контейнер `web` при старте применяет миграции Alembic и поднимает API на
+При первом запуске контейнер `db` автоматически создаёт локальную базу данных
+PostgreSQL, а контейнер `web` применяет миграции Alembic и поднимает API на
 `http://localhost:8000`. Документация Swagger - `http://localhost:8000/docs`.
 
-## Локальный запуск
+## Локальный запуск без Docker
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-export DATABASE_URL=postgresql+psycopg2://shop:shop@localhost:5432/shop
+export DATABASE_URL=postgresql+asyncpg://shop:shop@localhost:5432/shop
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
@@ -82,7 +104,9 @@ alembic downgrade -1      # откатить
 
 ## Тесты
 
-Тесты используют изолированную БД SQLite в памяти, PostgreSQL не требуется.
+Тесты используют изолированную БД SQLite в памяти (aiosqlite), PostgreSQL не
+требуется. Покрыты все эндпоинты, валидация, бизнес-логика и граничные условия;
+в каталоге `examples/` - сквозной End-to-End тест.
 
 ```bash
 pytest

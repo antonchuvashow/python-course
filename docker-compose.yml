@@ -18,7 +18,7 @@ services:
   web:
     build: .
     environment:
-      DATABASE_URL: postgresql+psycopg2://shop:shop@db:5432/shop
+      DATABASE_URL: postgresql+asyncpg://shop:shop@db:5432/shop
       SECRET_KEY: change-me-in-production
     ports:
       - "8000:8000"
